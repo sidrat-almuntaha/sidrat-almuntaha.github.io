@@ -48,6 +48,7 @@ h1{font-size:1.5rem} h2{font-size:1.15rem;color:var(--gold-2)}
 .btn{font-weight:700;padding:9px 18px;border-radius:12px;border:1.5px solid var(--night);background:transparent;color:var(--night);cursor:pointer;text-decoration:none;display:inline-block}
 .btn.fill{background:var(--night);color:var(--gold-2)}
 .btn.gold{background:linear-gradient(180deg,var(--gold-2),var(--gold));border-color:var(--gold);color:var(--night)}
+.btn.report{border-color:var(--gold-2);color:var(--gold-2);font-size:.95rem;padding:8px 14px;align-self:stretch;text-align:center;background:#ffffff0d}
 .btn:disabled{opacity:.4;cursor:default}
 .tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .tile{border:0;border-radius:18px;padding:16px 14px;min-height:92px;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;text-align:start;cursor:pointer;color:#fff;font-family:var(--f-head);font-size:1.15rem;box-shadow:0 8px 20px #0005;text-decoration:none}
@@ -202,7 +203,7 @@ textarea{width:100%;min-height:84px;border:1.5px solid var(--line);border-radius
         <div class="acts"><button class="btn fill" id="rate-yes" type="button">نعم، تذكرتها</button><button class="btn" id="rate-no" type="button">أحتاج مراجعة</button></div>
       </div>
     </div>
-    <button class="link-btn light" id="report" type="button">وجدت خطأ في هذه البطاقة؟ أبلغنا</button>
+    <button class="btn report" id="report" type="button">⚠ وجدت خطأ في هذه البطاقة؟ أبلغنا</button>
     <p class="hint ok-msg" id="report-msg" hidden></p>
   </section>
 
@@ -234,6 +235,8 @@ textarea{width:100%;min-height:84px;border:1.5px solid var(--line);border-radius
       <p class="verdict" id="q-verdict" hidden></p>
       <div class="note" id="q-note" hidden></div>
       <div class="acts"><button class="btn fill" id="q-next" type="button">سؤال جديد</button><button class="btn" id="q-open" type="button" hidden>افتح البطاقة</button></div>
+      <button class="btn" id="q-report" type="button" hidden style="font-size:.9rem;align-self:flex-start">⚠ خطأ في هذا السؤال؟ أبلغنا</button>
+      <p class="muted ok-msg" id="q-report-msg" hidden></p>
     </div>
   </section>
 
@@ -386,7 +389,7 @@ $('rate-yes').addEventListener('click',()=>{ const c=CARDS[cur]; prog[c.uid]=Mat
 $('rate-no').addEventListener('click',()=>{ prog[CARDS[cur].uid]=0; save(); open(cur+1); });
 
 /* ---------- quiz ---------- */
-let right=0,total=0,qCard=null;
+let right=0,total=0,qCard=null,qP=null;
 const rnd=n=>Math.floor(Math.random()*n);
 const shuffle=a=>{ for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]];} return a; };
 function makeQ(){
@@ -410,7 +413,7 @@ function newQ(){
   $('q-title').textContent=q.type==='fill'?'أكمل موضع الاختلاف':'أين هذا الموضع؟';
   $('q-hint').textContent=q.type==='fill'?where(q.p)+'، اختر ما يملأ الفراغ:':'متشابهة «'+title(c)+'»، اختر موضع هذه الآية:';
   paint($('q-ayah'),q.p,{blank:q.type==='fill'});
-  $('q-verdict').hidden=true; $('q-note').hidden=true; $('q-open').hidden=true;
+  $('q-verdict').hidden=true; $('q-note').hidden=true; $('q-open').hidden=true; $('q-report').hidden=true; qP=q.p;
   const box=$('q-opts'); box.textContent='';
   q.opts.forEach(o=>{ const b=el('button','opt'+(q.type==='where'?' plain':''),o.t); b.type='button';
     b.addEventListener('click',()=>{ total++; if(o.ok) right++;
@@ -420,7 +423,7 @@ function newQ(){
       const v=$('q-verdict'); v.hidden=false; v.className='verdict '+(o.ok?'ok':'no');
       v.textContent=o.ok?'✓ إجابة صحيحة':'✗ إجابة خاطئة، الصحيحة محدّدة بالأخضر';
       const tip=c.note||c.link.join(' ◂ '), nt=$('q-note'); nt.hidden=!tip; nt.textContent=''; if(tip) nt.append(el('b','',c.note?'انتبه: ':'الرابط: '),tip);
-      $('q-open').hidden=false; score(); });
+      $('q-open').hidden=false; $('q-report').hidden=false; score(); });
     box.append(b); });
   score();
 }
@@ -470,11 +473,14 @@ $('bk-restore').addEventListener('click',()=>{
   let n=0; m[1].split(',').forEach(x=>{ const [u,v]=x.split(':'); const k=+v; if(UIDS.has(u)&&k>0){ const nv=Math.max(prog[u]||0,Math.min(NEED,k)); if(nv!==(prog[u]||0)) n++; prog[u]=nv; } });
   save(); out.classList.add('ok-msg'); out.textContent=n?'تم الاسترجاع: حُدّث تقدّم '+ar(n)+' متشابهة. أتقنت الآن '+ar(doneN(ALL))+' من '+ar(ALL.length)+'.':'الرمز صحيح، وتقدّمك هنا مساوٍ له أو أكثر، فلم يتغيّر شيء.';
   $('bk-in').value=''; bkShow(); out.hidden=false; });
-$('report').addEventListener('click',async()=>{
-  const c=CARDS[cur], t='خطأ في تطبيق حصون المتشابهات\nسورة '+Q.sn+' · ربع '+Q.name+' · بطاقة رقم '+c.id+' «'+title(c)+'» ('+c.uid+')\nالخطأ: ';
-  if(REPORT_WA){ const a=document.createElement('a'); a.href='https://wa.me/'+REPORT_WA+'?text='+encodeURIComponent(t); a.target='_blank'; a.rel='noopener'; document.body.append(a); a.click(); a.remove(); flash('report-msg','فُتح الواتساب برسالة جاهزة، اكتب الخطأ بعد «الخطأ:» وأرسلها.'); return; }
-  flash('report-msg',(await copyTxt(t))?'نُسخت بيانات البطاقة. أرسلها لمعلمتك أو للأكاديمية مع وصف الخطأ.':'بيانات البطاقة: '+t);
-});
+async function report(c,p,msgId){
+  const q=c.q, w=p?(p.su?'سورة '+p.su+' آية '+p.a:'آية '+p.a):'';
+  const t='خطأ في تطبيق حصون المتشابهات\nسورة '+q.sn+' · ربع '+q.name+' · بطاقة رقم '+c.id+' «'+title(c)+'» ('+c.uid+')'+(w?'\nالموضع: '+w:'')+'\nالخطأ: ';
+  if(REPORT_WA){ const a=document.createElement('a'); a.href='https://wa.me/'+REPORT_WA+'?text='+encodeURIComponent(t); a.target='_blank'; a.rel='noopener'; document.body.append(a); a.click(); a.remove(); flash(msgId,'فُتح الواتساب برسالة جاهزة، اكتب الخطأ بعد «الخطأ:» وأرسلها.'); return; }
+  flash(msgId,(await copyTxt(t))?'نُسخت بيانات البطاقة. أرسلها للأكاديمية مع وصف الخطأ.':'بيانات البطاقة: '+t);
+}
+$('report').addEventListener('click',()=>report(CARDS[cur],null,'report-msg'));
+$('q-report').addEventListener('click',()=>report(qCard,qP,'q-report-msg'));
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')&&!/claude/.test(location.host)){ try{ navigator.serviceWorker.register('sw.js').catch(()=>{}); }catch(e){} }
 
 card(); window.addEventListener('hashchange',route); route();
