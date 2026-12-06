@@ -4,6 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>حصون المتشابهات</title>
+<meta name="description" content="متشابهات القرآن الكريم مرتبة بالسور والأرباع، من إعداد فريق سدرة المنتهى · أكاديمية مريم البتول">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0a1a3d">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="حصون المتشابهات">
 <style>
 /* one visual world taken from the academy seal: night-blue sky, gold light, ivory pages.
    layout: phone app shell — content column, fixed bottom bar, one task per screen */
@@ -93,6 +100,8 @@ h1{font-size:1.5rem} h2{font-size:1.15rem;color:var(--gold-2)}
 .cover{width:100%;border:2px dashed var(--gold-2);background:#ffffff10;border-radius:16px;padding:18px 14px;font-weight:700;color:var(--gold-2);cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:8px}
 .cover small{font-weight:500;color:#c9d2ea}
 .item.cur{outline:2px solid var(--gold);outline-offset:-2px}
+textarea{width:100%;min-height:84px;border:1.5px solid var(--line);border-radius:12px;padding:10px;font:inherit;font-size:.85rem;direction:ltr;text-align:left;background:#fff;color:var(--ink);resize:vertical}
+.ok-msg{color:var(--good);font-weight:700}
 .note{background:var(--paper-2);border-inline-start:5px solid var(--gold);border-radius:12px;padding:10px 14px;font-weight:700}
 .note b{color:#9a6d0c}
 .chain{background:var(--paper);border:2px solid var(--gold);border-radius:16px;padding:10px 12px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
@@ -129,14 +138,14 @@ h1{font-size:1.5rem} h2{font-size:1.15rem;color:var(--gold-2)}
 
   <section id="v-home" class="col">
     <div class="card hello">
-      <h1>أهلًا بكِ</h1>
+      <h1>أهلًا بك</h1>
       <p class="muted" id="h-sub"></p>
       <div class="bar" role="progressbar" aria-label="المتشابهات المتقنة" id="pbar"><i id="pfill"></i></div>
       <div class="row"><b id="ptext"></b><button class="btn fill" id="go-next" type="button"></button></div>
     </div>
     <div class="tiles">
       <a class="tile t1" href="#suras">السور<small>كل سورة مع متشابهاتها</small></a>
-      <a class="tile t2" href="#quiz">اختبري نفسك<small>أكملي موضع الاختلاف</small></a>
+      <a class="tile t2" href="#quiz">اختبر نفسك<small>أكمل موضع الاختلاف</small></a>
       <button class="tile t3" id="go-weak" type="button">تحتاج مراجعة<small id="weak-n"></small></button>
       <a class="tile t4" href="#list">فهرس الربع<small id="t4-sub"></small></a>
     </div>
@@ -144,7 +153,17 @@ h1{font-size:1.5rem} h2{font-size:1.15rem;color:var(--gold-2)}
       <div class="row"><h2>متشابهة اليوم</h2><span class="chip" id="d-cnt"></span></div>
       <div class="ph" id="d-ph"></div>
       <p class="muted" id="d-sub"></p>
-      <div class="acts"><button class="btn gold" id="d-open" type="button">راجعيها الآن</button></div>
+      <div class="acts"><button class="btn gold" id="d-open" type="button">راجعها الآن</button></div>
+    </div>
+    <div class="card">
+      <h2 style="color:var(--night)">التطبيق</h2>
+      <div class="acts">
+        <button class="btn fill" id="install" type="button" hidden>ثبّت التطبيق على جوالك</button>
+        <button class="btn" id="share-app" type="button">شارك التطبيق</button>
+        <a class="btn" href="#backup">نسخة احتياطية للتقدّم</a>
+      </div>
+      <p class="muted" id="ios-tip" hidden>للتثبيت على الآيفون: افتح الرابط في Safari، ثم زر المشاركة، ثم «إضافة إلى الشاشة الرئيسية». بعد التثبيت انقل تقدّمك إليه بالنسخة الاحتياطية.</p>
+      <p class="muted ok-msg" id="share-msg" hidden></p>
     </div>
   </section>
 
@@ -173,15 +192,36 @@ h1{font-size:1.5rem} h2{font-size:1.15rem;color:var(--gold-2)}
     <p class="hint" id="c-sub" style="color:#f6dc8e"></p>
     <p class="hint" id="c-hint"></p>
     <div id="c-pos" class="col" style="gap:10px"></div>
-    <button class="btn gold" id="reveal-all" type="button">اكشفي كل المواضع</button>
+    <button class="btn gold" id="reveal-all" type="button">اكشف كل المواضع</button>
     <div id="c-after" class="col" hidden>
       <div class="note" id="c-note"></div>
       <div class="chain" id="c-chain"></div>
       <div class="card">
-        <div class="row"><b>هل تذكّرتِ المواضع قبل كشفها؟</b><span class="dots" id="c-dots"></span></div>
+        <div class="row"><b>هل تذكّرت المواضع قبل كشفها؟</b><span class="dots" id="c-dots"></span></div>
         <p class="muted" id="c-mast"></p>
         <div class="acts"><button class="btn fill" id="rate-yes" type="button">نعم، تذكرتها</button><button class="btn" id="rate-no" type="button">أحتاج مراجعة</button></div>
       </div>
+    </div>
+    <button class="link-btn light" id="report" type="button">وجدت خطأ في هذه البطاقة؟ أبلغنا</button>
+    <p class="hint ok-msg" id="report-msg" hidden></p>
+  </section>
+
+  <section id="v-backup" class="col" hidden>
+    <a class="back" href="#home">‹ الرئيسية</a>
+    <h2>نسخة احتياطية للتقدّم</h2>
+    <p class="hint">تقدّمك محفوظ في هذا الجهاز وهذا المتصفح فقط. احفظ رمز تقدّمك وأرسله لنفسك (في الواتساب مثلًا)، ثم الصقه هنا في أي جهاز لاسترجاعه.</p>
+    <div class="card">
+      <b>١) احفظ تقدّمك</b>
+      <p class="muted" id="bk-info"></p>
+      <textarea id="bk-out" readonly aria-label="رمز التقدّم"></textarea>
+      <div class="acts"><button class="btn fill" id="bk-copy" type="button">نسخ الرمز</button><button class="btn" id="bk-send" type="button">أرسله لنفسك</button></div>
+      <p class="muted ok-msg" id="bk-msg" hidden></p>
+    </div>
+    <div class="card">
+      <b>٢) استرجع تقدّمك</b>
+      <textarea id="bk-in" placeholder="الصق الرمز هنا" aria-label="الصق رمز التقدّم"></textarea>
+      <div class="acts"><button class="btn fill" id="bk-restore" type="button">استرجاع</button></div>
+      <p class="muted" id="bk-res" hidden></p>
     </div>
   </section>
 
@@ -193,7 +233,7 @@ h1{font-size:1.5rem} h2{font-size:1.15rem;color:var(--gold-2)}
       <div class="opts" id="q-opts"></div>
       <p class="verdict" id="q-verdict" hidden></p>
       <div class="note" id="q-note" hidden></div>
-      <div class="acts"><button class="btn fill" id="q-next" type="button">سؤال جديد</button><button class="btn" id="q-open" type="button" hidden>افتحي البطاقة</button></div>
+      <div class="acts"><button class="btn fill" id="q-next" type="button">سؤال جديد</button><button class="btn" id="q-open" type="button" hidden>افتح البطاقة</button></div>
     </div>
   </section>
 
@@ -256,15 +296,15 @@ function openC(c,reveal){ setQ(c.q); open(CARDS.indexOf(c)); if(reveal){ c.pos.f
 /* ---------- home ---------- */
 function home(){
   const done=doneN(ALL), started=Object.keys(prog).length;
-  $('h-sub').textContent=done===ALL.length?'أتممتِ كل الحصون المتاحة. ثبّتيها بالمراجعة.':started?'واصلي بناء حصونك.':'ابدئي حصنك الأول من المتشابهات.';
+  $('h-sub').textContent=done===ALL.length?'أتممت كل الحصون المتاحة. ثبّتها بالمراجعة.':started?'واصل بناء حصونك.':'ابدأ حصنك الأول من المتشابهات.';
   $('pfill').style.width=(100*done/ALL.length)+'%'; $('pbar').setAttribute('aria-valuenow',done); $('pbar').setAttribute('aria-valuemax',ALL.length);
-  $('ptext').textContent='أتقنتِ '+ar(done)+' من '+ar(ALL.length);
-  $('go-next').textContent=done===ALL.length?'راجعي من البداية':started?'تابعي المراجعة':'ابدئي الآن';
+  $('ptext').textContent='أتقنت '+ar(done)+' من '+ar(ALL.length);
+  $('go-next').textContent=done===ALL.length?'راجع من البداية':started?'تابع المراجعة':'ابدأ الآن';
   const w=weak().length; $('weak-n').textContent=w?ar(w)+' متشابهة لم تُتقن بعد':'لا شيء حتى الآن';
   $('t4-sub').textContent=qlab(Q)+' · '+ar(CARDS.length)+' متشابهة';
   const d=new Date(), c=ALL[(d.getFullYear()*366+d.getMonth()*31+d.getDate())%ALL.length];
   $('d-ph').textContent=title(c); $('d-cnt').textContent=cnt(c.pos.length);
-  $('d-sub').textContent=qlab(c.q)+(c.t?' · '+c.t:'')+'. هل تذكرين مواضعها؟';
+  $('d-sub').textContent=qlab(c.q)+(c.t?' · '+c.t:'')+'. هل تذكر مواضعها؟';
   $('d-open').onclick=()=>openC(c);
 }
 $('go-next').addEventListener('click',()=>openC(ALL.find(c=>lvl(c)<NEED)||ALL[0]));
@@ -302,7 +342,7 @@ function list(){
     b.addEventListener('click',()=>{open(i); location.hash='#card';}); ix.append(b); });
 }
 let armed=false;
-$('reset').addEventListener('click',()=>{ if(!armed){armed=true; $('reset').textContent='اضغطي مرة ثانية لتأكيد تصفير التقدّم في كل الأرباع'; return;} prog={}; save(); armed=false; $('reset').textContent='تصفير التقدّم على هذا الجهاز'; list(); });
+$('reset').addEventListener('click',()=>{ if(!armed){armed=true; $('reset').textContent='اضغط مرة ثانية لتأكيد تصفير التقدّم في كل الأرباع'; return;} prog={}; save(); armed=false; $('reset').textContent='تصفير التقدّم على هذا الجهاز'; list(); });
 
 /* ---------- card ---------- */
 let cur=0, shown=new Set(), full=new Set();
@@ -317,27 +357,27 @@ function card(){
   ch.append(el('span','chip',ar(nq)+' في ربع '+Q.name+(n-nq?' · '+ar(n-nq)+' في غيره':'')));
   $('c-sub').textContent=c.sub||''; $('c-sub').hidden=!c.sub;
   const all=shown.size===n;
-  $('c-hint').textContent=all?'':'تذكّري المواضع أولًا، ثم اكشفيها واحدًا واحدًا وتأكدي.';
+  $('c-hint').textContent=all?'':'تذكّر المواضع أولًا، ثم اكشفها واحدًا واحدًا وتأكد.';
   const box=$('c-pos'); box.textContent='';
   c.pos.forEach((p,i)=>{
     if(c.g[i]) box.append(el('div','ghead',c.g[i]));
-    if(!shown.has(i)){ const b=el('button','cover'); b.type='button'; b.append(el('span','','الموضع '+ar(i+1)+' من '+ar(n)),el('small','','اضغطي للكشف'));
+    if(!shown.has(i)){ const b=el('button','cover'); b.type='button'; b.append(el('span','','الموضع '+ar(i+1)+' من '+ar(n)),el('small','','اضغط للكشف'));
       b.addEventListener('click',()=>{shown.add(i); card();}); box.append(b); return; }
     const q=inQ(p,Q), d=el('div','pos'+(q?' q':'')), side=el('div','side'), body=el('div','body');
     side.append(el('span','n',ar(p.a)),el('span','',p.su?p.su:(q?'★ ':'')+'ربع '+p.r));
     const a=el('p','ayah'); paint(a,p,{full:full.has(i)}); body.append(a);
     if(p.p) body.append(el('span','pill',p.p));
-    if(p.s.length>1||p.s[0][0]>0||p.s[0][1]<p.w.length){ const t=el('button','link-btn',full.has(i)?'اختصري الآية':'اعرضي الآية كاملة'); t.type='button';
+    if(p.s.length>1||p.s[0][0]>0||p.s[0][1]<p.w.length){ const t=el('button','link-btn',full.has(i)?'اختصر الآية':'اعرض الآية كاملة'); t.type='button';
       t.addEventListener('click',()=>{ full.has(i)?full.delete(i):full.add(i); card(); }); body.append(t); }
     d.append(side,body); box.append(d);
   });
   $('reveal-all').hidden=all; $('c-after').hidden=!all;
   if(all){
-    const nt=$('c-note'); nt.hidden=!c.note; nt.textContent=''; if(c.note) nt.append(el('b','','انتبهي: '),c.note);
+    const nt=$('c-note'); nt.hidden=!c.note; nt.textContent=''; if(c.note) nt.append(el('b','','انتبه: '),c.note);
     const cn=$('c-chain'); cn.hidden=!c.link.length; cn.textContent=''; cn.append(el('span','lbl','الرابط'));
     c.link.forEach((x,k)=>{ if(k) cn.append(el('i','','◂')); cn.append(el('span','c',x)); });
     dots($('c-dots'),lvl(c));
-    $('c-mast').textContent=lvl(c)>=NEED?'هذه المتشابهة متقنة. راجعيها متى شئتِ.':'تُحسب متقنة بعد '+ar(NEED)+' مرات تذكّر صحيحة. الآن: '+ar(lvl(c))+' من '+ar(NEED)+'.';
+    $('c-mast').textContent=lvl(c)>=NEED?'هذه المتشابهة متقنة. راجعها متى شئت.':'تُحسب متقنة بعد '+ar(NEED)+' مرات تذكّر صحيحة. الآن: '+ar(lvl(c))+' من '+ar(NEED)+'.';
   }
 }
 $('reveal-all').addEventListener('click',()=>{ CARDS[cur].pos.forEach((_,i)=>shown.add(i)); card(); });
@@ -367,8 +407,8 @@ function makeQ(){
 }
 function newQ(){
   const q=makeQ(), c=q.c; qCard=c;
-  $('q-title').textContent=q.type==='fill'?'أكملي موضع الاختلاف':'أين هذا الموضع؟';
-  $('q-hint').textContent=q.type==='fill'?where(q.p)+'، اختاري ما يملأ الفراغ:':'متشابهة «'+title(c)+'»، اختاري موضع هذه الآية:';
+  $('q-title').textContent=q.type==='fill'?'أكمل موضع الاختلاف':'أين هذا الموضع؟';
+  $('q-hint').textContent=q.type==='fill'?where(q.p)+'، اختر ما يملأ الفراغ:':'متشابهة «'+title(c)+'»، اختر موضع هذه الآية:';
   paint($('q-ayah'),q.p,{blank:q.type==='fill'});
   $('q-verdict').hidden=true; $('q-note').hidden=true; $('q-open').hidden=true;
   const box=$('q-opts'); box.textContent='';
@@ -379,7 +419,7 @@ function newQ(){
       paint($('q-ayah'),q.p,{});
       const v=$('q-verdict'); v.hidden=false; v.className='verdict '+(o.ok?'ok':'no');
       v.textContent=o.ok?'✓ إجابة صحيحة':'✗ إجابة خاطئة، الصحيحة محدّدة بالأخضر';
-      const tip=c.note||c.link.join(' ◂ '), nt=$('q-note'); nt.hidden=!tip; nt.textContent=''; if(tip) nt.append(el('b','',c.note?'انتبهي: ':'الرابط: '),tip);
+      const tip=c.note||c.link.join(' ◂ '), nt=$('q-note'); nt.hidden=!tip; nt.textContent=''; if(tip) nt.append(el('b','',c.note?'انتبه: ':'الرابط: '),tip);
       $('q-open').hidden=false; score(); });
     box.append(b); });
   score();
@@ -389,16 +429,54 @@ $('q-next').addEventListener('click',newQ);
 $('q-open').addEventListener('click',()=>openC(qCard,true));
 
 /* ---------- views ---------- */
-const VIEWS=['home','suras','list','card','quiz'];
+const VIEWS=['home','suras','list','card','quiz','backup'];
 function route(){
   const h=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'home';
   VIEWS.forEach(v=>{ $('v-'+v).hidden=v!==h; });
-  const tab=h==='list'?'suras':h;
+  const tab=h==='list'?'suras':h==='backup'?'home':h;
   ['home','suras','card','quiz'].forEach(v=>{ const t=$('tab-'+v); if(v===tab) t.setAttribute('aria-current','page'); else t.removeAttribute('aria-current'); });
   if(h==='home') home(); if(h==='suras') suras(); if(h==='list') list();
-  if(h==='quiz'&&qCard===null) newQ();
+  if(h==='quiz'&&qCard===null) newQ(); if(h==='backup') bkShow();
   window.scrollTo({top:0});
 }
+/* ---------- app: install, share, backup, report ---------- */
+const REPORT_WA='966548040262';  // رقم واتساب المسؤولة بالصيغة الدولية بلا + (مثل 9665xxxxxxxx). فارغ = نسخ الرسالة فقط
+const APP_URL=/^https?:$/.test(location.protocol)&&!/claude/.test(location.host)?location.origin+location.pathname:'https://sidrat-almuntaha.github.io/';
+const flash=(id,t)=>{ const m=$(id); m.textContent=t; m.hidden=false; clearTimeout(m._t); m._t=setTimeout(()=>{m.hidden=true;},6000); };
+async function copyTxt(t,ta){ try{ await navigator.clipboard.writeText(t); return true; }catch(e){}
+  try{ const x=ta||Object.assign(document.createElement('textarea'),{value:t}); if(!ta) document.body.append(x); x.select(); const ok=document.execCommand('copy'); if(!ta) x.remove(); return ok; }catch(e){ return false; } }
+async function shareTxt(o){ if(navigator.share){ try{ await navigator.share(o); return 'shared'; }catch(e){ if(e&&e.name==='AbortError') return 'cancel'; } } return (await copyTxt([o.text,o.url].filter(Boolean).join('\n')))?'copied':'fail'; }
+const standalone=()=>{ try{ return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true; }catch(e){ return false; } };
+let deferredInstall=null;
+window.addEventListener('beforeinstallprompt',e=>{ e.preventDefault(); deferredInstall=e; if(!standalone()) $('install').hidden=false; });
+$('install').addEventListener('click',async()=>{ if(!deferredInstall) return; deferredInstall.prompt(); try{ await deferredInstall.userChoice; }catch(e){} deferredInstall=null; $('install').hidden=true; });
+window.addEventListener('appinstalled',()=>{ $('install').hidden=true; });
+if(/iPhone|iPad|iPod/.test(navigator.userAgent)&&!standalone()) $('ios-tip').hidden=false;
+$('share-app').addEventListener('click',async()=>{
+  const r=await shareTxt({title:'حصون المتشابهات',text:'حصون المتشابهات: تطبيق مجاني لمتشابهات القرآن الكريم مرتبة بالسور والأرباع، من إعداد فريق سدرة المنتهى · أكاديمية مريم البتول.',url:APP_URL});
+  if(r==='copied') flash('share-msg','نُسخ رابط التطبيق، الصقه حيث تريد مشاركته.'); else if(r==='fail') flash('share-msg','رابط التطبيق: '+APP_URL);
+});
+const BK='HOSOUN1|', UIDS=new Set(ALL.map(c=>c.uid));
+const bkCode=()=>BK+Object.entries(prog).filter(([u,v])=>UIDS.has(u)&&v>0).map(([u,v])=>u+':'+Math.min(NEED,v)).join(',');
+function bkShow(){ const n=Object.keys(prog).filter(u=>UIDS.has(u)).length, d=doneN(ALL);
+  $('bk-info').textContent=n?'في هذا الجهاز: '+ar(n)+' متشابهة بدأت مراجعتها، منها '+ar(d)+' متقنة.':'لا يوجد تقدّم محفوظ في هذا الجهاز بعد.';
+  $('bk-out').value=n?bkCode():''; $('bk-copy').disabled=$('bk-send').disabled=!n; $('bk-res').hidden=true; }
+$('bk-copy').addEventListener('click',async()=>{ flash('bk-msg',(await copyTxt($('bk-out').value,$('bk-out')))?'نُسخ الرمز. احفظه عندك، في الواتساب مثلًا.':'لم يُنسخ تلقائيًّا: اضغط على الرمز مطوّلًا وانسخه.'); });
+$('bk-send').addEventListener('click',async()=>{ const r=await shareTxt({title:'رمز تقدّمي في حصون المتشابهات',text:'رمز تقدّمي في حصون المتشابهات (الصقه في صفحة «نسخة احتياطية للتقدّم» لاسترجاعه):\n'+$('bk-out').value});
+  if(r==='copied') flash('bk-msg','نُسخ الرمز. الصقه في محادثة مع نفسك.'); else if(r==='fail') flash('bk-msg','اضغط على الرمز مطوّلًا وانسخه.'); });
+$('bk-restore').addEventListener('click',()=>{
+  const m=$('bk-in').value.replace(/\s+/g,'').match(/HOSOUN1\|([A-Za-z0-9:,]*)/), out=$('bk-res'); out.hidden=false; out.classList.remove('ok-msg');
+  if(!m){ out.textContent='هذا ليس رمز تقدّم صحيحًا. تأكد أنك نسخت الرمز كاملًا من أوله (HOSOUN1).'; return; }
+  let n=0; m[1].split(',').forEach(x=>{ const [u,v]=x.split(':'); const k=+v; if(UIDS.has(u)&&k>0){ const nv=Math.max(prog[u]||0,Math.min(NEED,k)); if(nv!==(prog[u]||0)) n++; prog[u]=nv; } });
+  save(); out.classList.add('ok-msg'); out.textContent=n?'تم الاسترجاع: حُدّث تقدّم '+ar(n)+' متشابهة. أتقنت الآن '+ar(doneN(ALL))+' من '+ar(ALL.length)+'.':'الرمز صحيح، وتقدّمك هنا مساوٍ له أو أكثر، فلم يتغيّر شيء.';
+  $('bk-in').value=''; bkShow(); out.hidden=false; });
+$('report').addEventListener('click',async()=>{
+  const c=CARDS[cur], t='خطأ في تطبيق حصون المتشابهات\nسورة '+Q.sn+' · ربع '+Q.name+' · بطاقة رقم '+c.id+' «'+title(c)+'» ('+c.uid+')\nالخطأ: ';
+  if(REPORT_WA){ const a=document.createElement('a'); a.href='https://wa.me/'+REPORT_WA+'?text='+encodeURIComponent(t); a.target='_blank'; a.rel='noopener'; document.body.append(a); a.click(); a.remove(); flash('report-msg','فُتح الواتساب برسالة جاهزة، اكتب الخطأ بعد «الخطأ:» وأرسلها.'); return; }
+  flash('report-msg',(await copyTxt(t))?'نُسخت بيانات البطاقة. أرسلها لمعلمتك أو للأكاديمية مع وصف الخطأ.':'بيانات البطاقة: '+t);
+});
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')&&!/claude/.test(location.host)){ try{ navigator.serviceWorker.register('sw.js').catch(()=>{}); }catch(e){} }
+
 card(); window.addEventListener('hashchange',route); route();
 </script>
 </body>
