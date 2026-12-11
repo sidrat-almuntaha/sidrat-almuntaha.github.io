@@ -140,6 +140,10 @@ h1{font-size:1.4rem} h2{font-size:1.05rem;color:var(--text)}
 .ayah .d{background:var(--hl-bg);color:var(--hl-fg);border-radius:6px;padding:2px 4px;border-bottom:2px solid var(--gold)}
 .ayah .blank{display:inline-block;min-width:3.2em;border-bottom:3px dashed var(--gold);background:var(--gold-soft);border-radius:6px;color:transparent;user-select:none}
 .pill{align-self:flex-start;font-size:.8rem;font-weight:600;border:1px solid var(--line);color:var(--muted);border-radius:99px;padding:0 12px}
+.aud{margin-top:6px;width:34px;height:34px;border-radius:50%;border:1.5px solid var(--gold);background:none;color:var(--gold);font-size:.8rem;line-height:1;cursor:pointer;display:grid;place-items:center;padding:0}
+.aud.on{background:var(--gold);color:var(--on-gold)}
+.aud-cap{font-size:.62rem;color:var(--muted);font-weight:600}
+.aud-msg{font-size:.62rem;color:var(--bad);font-weight:600}
 .link-btn{align-self:flex-start;background:none;border:0;padding:0;color:var(--gold);font-weight:600;font-size:.85rem;text-decoration:underline;cursor:pointer}
 .link-btn.light{color:var(--muted)}
 .cover{width:100%;border:1.5px dashed var(--gold);background:var(--surface-2);border-radius:var(--r);padding:16px 14px;font-weight:600;color:var(--text);cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:8px}
@@ -321,7 +325,7 @@ textarea{width:100%;min-height:84px;border:1px solid var(--line);border-radius:1
 
   <div class="foot">إعداد فريق سدرة المنتهى · أكاديمية مريم البتول للقراءات العشر والعلوم الشرعية.
   من مصادر المتشابهات: كتاب «المدهش في ضبط المتشابهات».
-  نص الآيات من <a href="https://tanzil.net">Tanzil.net</a> (الرسم الإملائي، الإصدار 1.1) منقول كما هو. التقدّم محفوظ على هذا الجهاز فقط.</div>
+  نص الآيات من <a href="https://tanzil.net">Tanzil.net</a> (الرسم الإملائي، الإصدار 1.1) منقول كما هو. التلاوة بصوت الشيخ محمود خليل الحصري (رواية حفص عن عاصم، مرتّل) من <a href="https://everyayah.com">EveryAyah.com</a>، وتحتاج اتصالًا بالإنترنت. التقدّم محفوظ على هذا الجهاز فقط.</div>
 </div>
 <nav class="tabbar" aria-label="التنقل"><div>
   <a href="#home" id="tab-home"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>الرئيسية</a>
@@ -446,9 +450,31 @@ function list(){
 let armed=false;
 $('reset').addEventListener('click',()=>{ if(!armed){armed=true; $('reset').textContent='اضغط مرة ثانية لتأكيد تصفير التقدّم في كل الأرباع'; return;} prog={}; save(); armed=false; $('reset').textContent='تصفير التقدّم على هذا الجهاز'; list(); });
 
+/* ---------- audio (2026-12-11): تلاوة الحصري حفص، تظهر بعد كشف الموضع فقط، وتحتاج إنترنت ---------- */
+const SUNUM={"الفاتحة": 1, "البقرة": 2, "آل عمران": 3, "الأنعام": 6, "يونس": 10, "الكهف": 18, "النمل": 27, "العنكبوت": 29, "الروم": 30, "لقمان": 31, "السجدة": 32, "سبأ": 34, "فاطر": 35, "الصافات": 37, "الزمر": 39, "غافر": 40, "فصلت": 41, "الحشر": 59, "النساء": 4, "المائدة": 5, "الأعراف": 7, "الأنفال": 8, "التوبة": 9, "هود": 11, "يوسف": 12, "الرعد": 13, "إبراهيم": 14, "النحل": 16, "مريم": 19, "طه": 20, "الأنبياء": 21, "الحج": 22, "النور": 24, "الأحزاب": 33, "الزخرف": 43, "الجاثية": 45, "الأحقاف": 46, "محمد": 47, "الفتح": 48, "الحجرات": 49, "النجم": 53, "الحديد": 57, "المجادلة": 58, "الصف": 61, "الجمعة": 62, "المنافقون": 63, "التغابن": 64, "نوح": 71, "البلد": 90, "الشورى": 42, "الحجر": 15, "الإسراء": 17, "المؤمنون": 23, "يس": 36, "ص": 38, "الدخان": 44, "الطلاق": 65, "التحريم": 66, "الملك": 67, "المدثر": 74}, AUD='https://everyayah.com/data/Husary_128kbps/';
+const player=new Audio(); player.preload='none'; let playKey=null, playBtn=null;
+function audIdle(b){ if(b){ b.classList.remove('on'); b.textContent='▶'; b.setAttribute('aria-label','استمع للآية بصوت الحصري'); } }
+function stopAudio(){ player.pause(); audIdle(playBtn); playKey=null; playBtn=null; }
+function audFail(){ const b=playBtn; stopAudio(); if(b&&b.parentNode&&!b.parentNode.querySelector('.aud-msg')) b.parentNode.append(el('span','aud-msg',navigator.onLine===false?'تحتاج إنترنت':'تعذّر التشغيل')); }
+player.addEventListener('ended',stopAudio); player.addEventListener('error',()=>{ if(playKey) audFail(); });
+function audBtn(su,a,key){
+  const b=el('button','aud','▶'); b.type='button'; b.title='استمع: الحصري · حفص'; audIdle(b);
+  if(playKey===key){ playBtn=b; b.classList.add('on'); b.textContent='■'; b.setAttribute('aria-label','أوقف التلاوة'); }
+  b.addEventListener('click',()=>{
+    if(playKey===key){ stopAudio(); return; }
+    stopAudio(); const m=b.parentNode&&b.parentNode.querySelector('.aud-msg'); if(m) m.remove();
+    if(navigator.onLine===false){ playBtn=b; playKey=key; audFail(); return; }
+    playKey=key; playBtn=b; b.classList.add('on'); b.textContent='■'; b.setAttribute('aria-label','أوقف التلاوة');
+    player.src=AUD+String(su).padStart(3,'0')+String(a).padStart(3,'0')+'.mp3';
+    player.play().catch(e=>{ if(e&&e.name==='AbortError') return; if(playKey===key) audFail(); });
+  });
+  return b;
+}
+window.addEventListener('hashchange',stopAudio);
+
 /* ---------- card ---------- */
 let cur=0, shown=new Set(), full=new Set();
-function open(i){ cur=(i+CARDS.length)%CARDS.length; shown=new Set(); full=new Set(); card(); window.scrollTo({top:0}); }
+function open(i){ stopAudio(); cur=(i+CARDS.length)%CARDS.length; shown=new Set(); full=new Set(); card(); window.scrollTo({top:0}); }
 function card(){
   const c=CARDS[cur], n=c.pos.length, nq=c.pos.filter(p=>inQ(p,Q)).length;
   $('c-back').textContent='‹ فهرس ربع '+Q.name;
@@ -467,6 +493,7 @@ function card(){
       b.addEventListener('click',()=>{shown.add(i); card();}); box.append(b); return; }
     const q=inQ(p,Q), d=el('div','pos'+(q?' q':'')), side=el('div','side'), body=el('div','body');
     side.append(el('span','n',ar(p.a)),el('span','',p.su?p.su:(q?'★ ':'')+'ربع '+p.r));
+    const su=p.su?SUNUM[p.su]:c.q.su; if(su) side.append(audBtn(su,p.a,c.uid+':'+i),el('span','aud-cap','الحصري'));
     const a=el('p','ayah'); paint(a,p,{full:full.has(i)}); body.append(a);
     if(p.p) body.append(el('span','pill',p.p));
     if(p.s.length>1||p.s[0][0]>0||p.s[0][1]<p.w.length){ const t=el('button','link-btn',full.has(i)?'اختصر الآية':'اعرض الآية كاملة'); t.type='button';
